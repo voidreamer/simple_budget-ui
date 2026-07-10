@@ -1,31 +1,138 @@
+# Simple Budget frontend CI/CD
+#
+# Builds the Vite SPA, then on push to main deploys:
+#   - Frontend -> Cloudflare Pages (same pattern as the babylog/heybub
+#     Oracle migration: the API lives on the Oracle VM behind a Cloudflare
+#     Tunnel, the static frontend lives on Cloudflare Pages)
+#   - S3 + CloudFront deploy -> OPTIONAL, runs ONLY when the repo variable
+#     DEPLOY_AWS == 'true'. Kept intact but off by default.
+#
+# Required GitHub SECRETS (Settings -> Secrets and variables -> Actions -> Secrets):
+#   CLOUDFLARE_API_TOKEN     token with Cloudflare Pages: Edit permission
+#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY   (already exist)
+#   VITE_API_BASE_URL        set to https://budget-api.<your-domain>/api
+#                            (the backend on the Oracle VM; note the /api suffix)
+#   AWS only if DEPLOY_AWS=true: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
+#     AWS_REGION, S3_BUCKET_NAME, CLOUDFRONT_DISTRIBUTION_ID
+#
+# Required GitHub VARIABLES:
+#   CLOUDFLARE_ACCOUNT_ID     Cloudflare account id
+#   CLOUDFLARE_PAGES_PROJECT  (optional) Pages project name, defaults to 'simple-budget'
+#   FRONTEND_URL              (optional) public URL for the post-deploy health check
+#   DEPLOY_AWS                set to 'true' to re-enable the AWS deploy (default: off)
+
 name: Deploy Frontend
 
 on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "20"
+
 jobs:
-  deploy-frontend:
+  # ============================================
+  # Build (also runs on PRs as a smoke test)
+  # ============================================
+  build:
+    name: Build Frontend
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
 
-      - name: Build Frontend
-        run: |
-          npm install
-          npm run build
+      - name: Build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 1
+
+  # ============================================
+  # Deploy -> Cloudflare Pages
+  # ============================================
+  deploy-frontend:
+    name: Deploy frontend (Cloudflare Pages)
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    environment: production
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler pages deploy dist \
+            --project-name "${{ vars.CLOUDFLARE_PAGES_PROJECT || 'simple-budget' }}" \
+            --branch main --commit-dirty=true
+
+      - name: Health check (frontend)
+        env:
+          FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+        run: |
+          if [ -z "$FRONTEND_URL" ]; then echo "FRONTEND_URL variable not set — skipping health check"; exit 0; fi
+          sleep 10
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" "$FRONTEND_URL" || echo 000)
+          [ "$CODE" = "200" ] && echo "✅ $FRONTEND_URL healthy" || { echo "::error::Frontend health $CODE"; exit 1; }
+
+  # ============================================
+  # Deploy to AWS S3 + CloudFront — OPTIONAL (only when repo var DEPLOY_AWS == 'true')
+  # Kept for re-enabling on a future AWS account; never runs by default.
+  # ============================================
+  deploy-aws:
+    name: Deploy to S3/CloudFront (optional)
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_AWS == 'true'
+    environment: production
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v2
