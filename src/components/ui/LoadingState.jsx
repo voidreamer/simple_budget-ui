@@ -4,10 +4,10 @@ import { Loader2 } from 'lucide-react';
 const LoadingState = ({ message = "Loading...", subMessage }) => (
   <div className="flex flex-1 items-center justify-center min-h-[200px]">
     <div className="text-center">
-      <Loader2 className="h-12 w-12 animate-spin text-blue-500 mx-auto mb-4" />
-      <p className="text-lg font-medium text-gray-900">{message}</p>
+      <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
+      <p className="text-sm font-medium text-muted-foreground">{message}</p>
       {subMessage && (
-        <p className="text-sm text-gray-500 mt-2">{subMessage}</p>
+        <p className="text-sm text-muted-foreground mt-2">{subMessage}</p>
       )}
     </div>
   </div>

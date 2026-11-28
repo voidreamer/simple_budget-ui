@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
+import { Wallet } from "lucide-react";
 
 const LoginPage = () => {
     const { loginWithGoogle } = useAuth();
@@ -21,21 +22,25 @@ const LoginPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-            <Card className="w-full max-w-md bg-slate-900 border-slate-800 text-slate-100">
-                <CardHeader className="text-center">
-                    <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                        Welcome Back
+        <div className="relative min-h-screen bg-background flex items-center justify-center p-4 overflow-hidden">
+            <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[640px] h-[640px] rounded-full bg-primary/15 blur-3xl" />
+            <Card className="relative w-full max-w-sm rounded-2xl border-border shadow-xl shadow-black/5 dark:shadow-black/40">
+                <CardHeader className="text-center items-center pt-8">
+                    <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-lg shadow-primary/30 mb-3">
+                        <Wallet className="w-6 h-6" />
+                    </div>
+                    <CardTitle className="text-2xl font-semibold">
+                        SimpleBudget
                     </CardTitle>
-                    <CardDescription className="text-slate-400">
+                    <CardDescription>
                         Sign in to manage your budget
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 pb-8">
                     <Button
                         onClick={handleLogin}
                         disabled={loading}
-                        className="w-full bg-white text-slate-900 hover:bg-slate-100 font-semibold transition-all relative"
+                        className="w-full h-11 rounded-xl bg-card text-foreground border border-input hover:bg-muted font-medium transition-colors"
                     >
                         {loading ? 'Connecting...' : (
                             <>
@@ -62,7 +67,7 @@ const LoginPage = () => {
                         )}
                     </Button>
                     {error && (
-                        <p className="text-red-400 text-sm text-center">{error}</p>
+                        <p className="text-destructive text-sm text-center">{error}</p>
                     )}
                 </CardContent>
             </Card>

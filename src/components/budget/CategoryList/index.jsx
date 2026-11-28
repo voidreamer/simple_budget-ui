@@ -9,7 +9,7 @@ const CategoryList = () => {
   const { categories, expandedCategories } = state;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {Object.entries(categories).map(([categoryName, categoryData], index) => (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -27,7 +27,7 @@ const CategoryList = () => {
 
       {Object.keys(categories).length === 0 && (
         <div
-          className="flex flex-col items-center justify-center p-12 rounded-2xl border-2 border-dashed border-border/50 bg-background/50 hover:bg-background hover:border-primary/30 transition-all cursor-pointer group"
+          className="flex flex-col items-center justify-center p-12 rounded-2xl border-2 border-dashed border-border hover:bg-card hover:border-primary/40 transition-all cursor-pointer group"
           onClick={() => actions.openModal('category')}
         >
           <div className="p-4 rounded-full bg-primary/10 group-hover:scale-110 transition-transform mb-4">

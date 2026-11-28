@@ -1,6 +1,7 @@
 // components/budget/CategoryList/SubcategoryItem.jsx
 import React, { useState } from 'react';
-import { MoreVertical, ChevronDown, ChevronRight, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { MoreVertical, ChevronRight, AlertTriangle } from 'lucide-react';
+import { formatMoney } from '../../../lib/utils';
 import { Button } from '../../ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '../../ui/dropdown-menu';
 import TransactionList from '../TransactionList';
@@ -21,73 +22,58 @@ const SubcategoryItem = ({ item }) => {
   return (
     <div className="group relative">
       <div
-        className={`
-            pl-4 pr-4 py-3 border-l-4 transition-all cursor-pointer hover:bg-black/5 dark:hover:bg-white/5
-            ${isOverBudget ? 'border-l-red-500 bg-red-50/50 dark:bg-red-900/10' : 'border-l-transparent hover:border-l-primary/30'}
-        `}
+        className={`flex items-center gap-3 pl-4 pr-2 md:pl-5 md:pr-3 py-3 cursor-pointer transition-colors hover:bg-muted/40 ${showTransactions ? 'bg-muted/40' : ''}`}
         onClick={() => setShowTransactions(!showTransactions)}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4 flex-1">
-            <div className={`p-1 rounded-md transition-colors ${showTransactions ? 'bg-primary/10 text-primary' : 'text-muted-foreground group-hover:text-primary'}`}>
-              {showTransactions ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-            </div>
+        <ChevronRight className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform duration-200 ${showTransactions ? 'rotate-90 text-foreground' : ''}`} />
 
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1">
-                <h4 className="font-medium text-foreground">{item.name}</h4>
-                {isOverBudget && <AlertTriangle className="w-4 h-4 text-red-500" />}
-              </div>
-
-              <div className="flex items-center gap-4 text-xs">
-                <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden max-w-[120px]">
-                  <div
-                    className={`h-full rounded-full ${isOverBudget ? 'bg-red-500' : 'bg-green-500'}`}
-                    style={{ width: `${Math.min(percentage, 100)}%` }}
-                  />
-                </div>
-                <span className="text-muted-foreground font-medium w-16 text-right">${spent.toFixed(0)} of ${allotted.toFixed(0)}</span>
-              </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h4 className="text-sm font-medium text-foreground truncate">{item.name}</h4>
+              {isOverBudget && <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-destructive" />}
             </div>
+            <span className={`shrink-0 text-sm font-semibold tabular-nums ${remaining < 0 ? 'text-destructive' : 'text-success'}`}>
+              {remaining < 0 ? `-${formatMoney(-remaining)}` : formatMoney(remaining)}
+            </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="text-right hidden sm:block">
-              <span className={`text-sm font-semibold ${remaining < 0 ? 'text-red-500' : 'text-green-600'}`}>
-                ${remaining.toFixed(2)}
-              </span>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Left</p>
+          <div className="mt-1.5 flex items-center gap-3">
+            <div className="flex-1 h-1 bg-secondary rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full ${isOverBudget ? 'bg-destructive' : 'bg-success'}`}
+                style={{ width: `${Math.min(percentage, 100)}%` }}
+              />
             </div>
-
-            <div onClick={e => e.stopPropagation()}>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <MoreVertical className="w-4 h-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="glass">
-                  <DropdownMenuItem
-                    onClick={() => actions.openModal('edit-subcategory', {
-                      id: item.id,
-                      allotted: item.allotted,
-                      spending: spent, // Pass calculated spent 
-                      name: item.name
-                    })}
-                    className="cursor-pointer"
-                  >
-                    Edit
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => actions.deleteSubcategory(item.id)}
-                    className="text-destructive cursor-pointer"
-                  >
-                    Delete
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+            <span className="shrink-0 text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+              {formatMoney(spent, { whole: true })} of {formatMoney(allotted, { whole: true })}
+            </span>
           </div>
+        </div>
+
+        <div className="shrink-0" onClick={e => e.stopPropagation()}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Subcategory options" className="h-8 w-8 rounded-lg hover:bg-muted md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity">
+                <MoreVertical className="w-4 h-4 text-muted-foreground" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="glass rounded-xl p-1 w-40">
+              <DropdownMenuItem
+                onClick={() => actions.openModal('edit-subcategory', {
+                  id: item.id,
+                  allotted: item.allotted,
+                  spending: spent,
+                  name: item.name
+                })}
+              >
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => actions.deleteSubcategory(item.id)} className="text-destructive">
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 

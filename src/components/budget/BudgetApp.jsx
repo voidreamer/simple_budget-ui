@@ -46,10 +46,9 @@ const BudgetSelector = () => {
       {/* Main Budget Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors"
+        className="h-9 flex items-center gap-2 px-3 rounded-lg hover:bg-muted transition-colors min-w-0"
       >
-        <Wallet className="w-4 h-4 text-primary" />
-        <span className="font-medium text-foreground">
+        <span className="text-sm font-medium text-foreground truncate max-w-[160px]">
           {currentBudget ? currentBudget.name : 'Select Budget'}
         </span>
         <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -69,7 +68,7 @@ const BudgetSelector = () => {
           />
 
           {/* Dropdown Content */}
-          <div className="absolute top-full left-0 mt-2 w-72 bg-card border border-border rounded-lg shadow-lg z-50 overflow-hidden">
+          <div className="absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-2rem)] glass rounded-xl z-50 overflow-hidden">
             {/* Budget List */}
             {budgets.length > 0 && (
               <div className="p-2 border-b border-border">
@@ -288,30 +287,39 @@ const BudgetApp = () => {
   const showWelcome = !loading && budgets.length === 0;
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-card shadow-sm border-b border-border">
-        <div className="container max-w-7xl mx-auto px-4 py-3">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-4">
-              <h1 className="text-xl font-bold text-primary">SimpleBudget</h1>
-              {!showWelcome && <BudgetSelector />}
+      <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
+        <div className="max-w-5xl mx-auto px-4 md:px-8 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shadow-sm shadow-primary/30">
+                <Wallet className="w-4 h-4" />
+              </div>
+              <h1 className="hidden sm:block text-base font-semibold tracking-tight">SimpleBudget</h1>
             </div>
-            <div className="flex items-center gap-3">
-              {user?.email && (
-                <span className="text-sm text-muted-foreground hidden sm:block">
-                  {user.email}
-                </span>
-              )}
-              <ThemeToggle />
-              <button
-                onClick={logout}
-                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">Logout</span>
-              </button>
-            </div>
+            {!showWelcome && (
+              <>
+                <span className="hidden sm:block h-5 w-px bg-border" />
+                <BudgetSelector />
+              </>
+            )}
+          </div>
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {user?.email && (
+              <span className="text-sm text-muted-foreground hidden md:block mr-1">
+                {user.email}
+              </span>
+            )}
+            <ThemeToggle />
+            <button
+              onClick={logout}
+              aria-label="Log out"
+              className="h-9 flex items-center gap-1.5 px-2 sm:px-3 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Log out</span>
+            </button>
           </div>
         </div>
       </header>

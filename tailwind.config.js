@@ -66,6 +66,9 @@ module.exports = {
           DEFAULT: "hsl(var(--success))",
           foreground: "hsl(var(--success-foreground))",
         },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

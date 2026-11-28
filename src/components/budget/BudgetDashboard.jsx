@@ -1,7 +1,7 @@
 // components/budget/BudgetDashboard.jsx
 import React, { useState, useEffect } from 'react';
 import { useBudget } from '../../contexts/BudgetContext';
-import { BarChart2, Calendar, ChevronLeft, ChevronRight, Plus, Sparkles, Wallet } from 'lucide-react';
+import { BarChart2, Calendar, ChevronLeft, ChevronRight, Plus, Sparkles } from 'lucide-react';
 import CategoryList from './CategoryList';
 import BudgetOverview from './Charts/BudgetOverview';
 import { Button } from '../ui/button';
@@ -10,6 +10,7 @@ import BaseModal from '../modals/BaseModal';
 import TemplatesModal from './TemplatesModal';
 import { budgetApi } from '../../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
+import { formatMoney } from '../../lib/utils';
 
 const BudgetDashboard = () => {
   const { state, actions } = useBudget();
@@ -76,68 +77,65 @@ const BudgetDashboard = () => {
   const remaining = totalBudget - totalSpent;
 
   return (
-    <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-8 pb-24">
+    <div className="w-full max-w-5xl mx-auto px-4 py-5 md:px-8 md:py-8 space-y-5 md:space-y-6 pb-24">
 
-      {/* Modern Header with Date Picker */}
-      <header className="flex flex-col md:flex-row justify-between items-center gap-6">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-3 glass px-4 py-2 rounded-full">
-            <Button variant="ghost" size="icon" onClick={handlePrevMonth} disabled={currentDateIndex >= dates.length - 1} className="rounded-full hover:bg-black/5 dark:hover:bg-white/10 h-8 w-8">
-              <ChevronLeft className="w-5 h-5" />
+      {/* Month picker and actions */}
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 h-10 px-1 rounded-xl bg-card border border-border flex-1 sm:flex-none">
+            <Button variant="ghost" size="icon" onClick={handlePrevMonth} disabled={currentDateIndex >= dates.length - 1} aria-label="Previous month" className="h-8 w-8 rounded-lg hover:bg-muted">
+              <ChevronLeft className="w-4 h-4" />
             </Button>
-            <div className="flex items-center gap-2 min-w-[140px] justify-center">
-              <Calendar className="w-4 h-4 text-primary" />
-              <span className="font-semibold text-lg">{state.selectedDate}</span>
+            <div className="flex items-center gap-2 flex-1 sm:min-w-[150px] justify-center">
+              <Calendar className="w-4 h-4 text-muted-foreground" />
+              <span className="font-semibold text-sm tracking-tight">{state.selectedDate}</span>
             </div>
-            <Button variant="ghost" size="icon" onClick={handleNextMonth} disabled={currentDateIndex <= 0} className="rounded-full hover:bg-black/5 dark:hover:bg-white/10 h-8 w-8">
-              <ChevronRight className="w-5 h-5" />
+            <Button variant="ghost" size="icon" onClick={handleNextMonth} disabled={currentDateIndex <= 0} aria-label="Next month" className="h-8 w-8 rounded-lg hover:bg-muted">
+              <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
 
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={handleJumpToToday}
             disabled={currentDateIndex === 0}
-            className="hidden md:flex rounded-full text-xs h-9 bg-transparent border-primary/20 hover:bg-primary/5 hover:text-primary transition-colors"
+            className="h-10 rounded-xl px-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted"
           >
             Today
           </Button>
         </div>
 
-        <div className="flex gap-2">
+        <div className="grid grid-cols-3 sm:flex gap-2">
           <Button
-            variant={showGraph ? "default" : "outline"}
+            variant="outline"
             onClick={() => setShowGraph(!showGraph)}
-            className="rounded-full gap-2 transition-all"
+            className={`h-10 rounded-xl gap-2 px-3 bg-card ${showGraph ? 'border-primary/40 text-primary bg-accent' : ''}`}
           >
             <BarChart2 className="w-4 h-4" />
-            {showGraph ? 'Hide Stats' : 'Show Stats'}
+            Stats
           </Button>
           <Button
             variant="outline"
             onClick={() => setShowTemplates(true)}
-            className="rounded-full gap-2 transition-all"
+            className="h-10 rounded-xl gap-2 px-3 bg-card"
           >
             <Sparkles className="w-4 h-4" />
             Templates
           </Button>
           <Button
             onClick={() => actions.openModal('category')}
-            className="rounded-full gap-2 bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95"
+            className="h-10 rounded-xl gap-2 px-4 shadow-sm shadow-primary/30"
           >
             <Plus className="w-4 h-4" />
-            New Category
+            <span className="sm:hidden">New</span>
+            <span className="hidden sm:inline">New Category</span>
           </Button>
         </div>
       </header>
 
-      {/* Quick Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <StatCard label="Total Budget" value={totalBudget} icon={Wallet} color="text-primary" />
-        <StatCard label="Total Spent" value={totalSpent} icon={BarChart2} color="text-orange-500" />
-        <StatCard label="Remaining" value={remaining} icon={TrendingUp} color="text-green-500" />
-      </div>
+      {/* Summary */}
+      <SummaryCard totalBudget={totalBudget} totalSpent={totalSpent} remaining={remaining} />
 
       <AnimatePresence mode='wait'>
         {showGraph && (
@@ -147,7 +145,7 @@ const BudgetDashboard = () => {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="glass-card rounded-2xl p-6">
+            <div className="glass-card rounded-2xl p-4 md:p-6">
               <BudgetOverview />
             </div>
           </motion.div>
@@ -206,18 +204,44 @@ const BudgetDashboard = () => {
   );
 };
 
-const StatCard = ({ label, value, icon: Icon, color }) => (
-  <div className="glass-card p-4 rounded-2xl flex items-center justify-between">
-    <div>
-      <p className="text-sm text-muted-foreground font-medium">{label}</p>
-      <p className="text-2xl font-bold tracking-tight">${value.toFixed(2)}</p>
-    </div>
-    <div className={`p-3 rounded-xl bg-background border border-border/50 ${color}`}>
-      <Icon className="w-5 h-5" />
-    </div>
+const SummaryCard = ({ totalBudget, totalSpent, remaining }) => {
+  const percent = totalBudget > 0 ? Math.min((totalSpent / totalBudget) * 100, 100) : 0;
+  const over = remaining < 0;
+
+  return (
+    <section className="glass-card rounded-2xl p-5 md:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">{over ? 'Over budget' : 'Left to spend'}</p>
+          <p className={`mt-1 text-3xl md:text-4xl font-semibold tracking-tight tabular-nums ${over ? 'text-destructive' : ''}`}>
+            {formatMoney(Math.abs(remaining))}
+          </p>
+        </div>
+        <div className="flex gap-6 md:gap-10">
+          <Stat label="Budgeted" value={totalBudget} />
+          <Stat label="Spent" value={totalSpent} />
+        </div>
+      </div>
+      <div className="mt-5 h-2 w-full rounded-full bg-secondary overflow-hidden">
+        <motion.div
+          className={`h-full rounded-full ${over ? 'bg-destructive' : 'bg-primary'}`}
+          initial={{ width: 0 }}
+          animate={{ width: `${percent}%` }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+        />
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground tabular-nums">
+        {Math.round(totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0)}% of this month's budget spent
+      </p>
+    </section>
+  );
+};
+
+const Stat = ({ label, value }) => (
+  <div>
+    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
+    <p className="mt-1 text-lg font-semibold tabular-nums">{formatMoney(value)}</p>
   </div>
 );
-
-import { TrendingUp } from 'lucide-react'; // Import missing icon locally if needed
 
 export default BudgetDashboard;

@@ -9,98 +9,85 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    /* Soft cool gray background */
-    --foreground: 222.2 84% 4.9%;
+    --background: 240 20% 98%;
+    --foreground: 240 10% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 240 10% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 240 10% 10%;
 
-    --primary: 246 80% 60%;
-    /* Vibrant Indigo/Blurple */
-    --primary-foreground: 210 40% 98%;
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 240 10% 95%;
+    --secondary-foreground: 240 10% 15%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 240 10% 95.5%;
+    --muted-foreground: 240 5% 44%;
 
-    --accent: 246 80% 60%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 243 75% 96%;
+    --accent-foreground: 243 60% 45%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 246 80% 60%;
+    --success: 160 84% 36%;
+    --success-foreground: 0 0% 100%;
 
-    --radius: 1rem;
-    /* More rounded corners */
+    --warning: 32 95% 48%;
 
-    /* Category Colors */
+    --border: 240 8% 91%;
+    --input: 240 8% 88%;
+    --ring: 243 75% 59%;
+
+    --radius: 0.875rem;
+
     --category-bg: 0 0% 100%;
-    --category-bg-hover: 210 40% 98%;
-    --category-text: 222.2 84% 4.9%;
-    --category-text-muted: 215.4 16.3% 46.9%;
-
-    /* Translucent effects */
-    --glass-bg: 255 255 255;
-    --glass-opacity: 0.7;
-    --glass-border: 255 255 255;
-    --glass-border-opacity: 0.2;
+    --category-bg-hover: 240 10% 98%;
+    --category-text: 240 10% 10%;
+    --category-text-muted: 240 5% 44%;
   }
 
   .dark {
-    --background: 222.2 47.4% 11.2%;
-    /* Deep Slate (slate-950 equivalent) */
-    --foreground: 210 40% 98%;
+    --background: 240 10% 5%;
+    --foreground: 240 5% 96%;
 
-    --card: 217.2 32.6% 17.5%;
-    /* Slate-900 */
-    --card-foreground: 210 40% 98%;
+    --card: 240 7% 9%;
+    --card-foreground: 240 5% 96%;
 
-    --popover: 217.2 32.6% 17.5%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 240 7% 11%;
+    --popover-foreground: 240 5% 96%;
 
-    --primary: 217.2 91.2% 59.8%;
-    /* Bright Blue/Indigo */
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 243 85% 70%;
+    --primary-foreground: 240 10% 6%;
 
-    --secondary: 217.2 32.6% 24%;
-    /* Lighter Slate for contrast */
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 240 5% 16%;
+    --secondary-foreground: 240 5% 96%;
 
-    --muted: 217.2 32.6% 24%;
-    --muted-foreground: 215 20.2% 70%;
-    /* Lighter text for readability */
+    --muted: 240 5% 14%;
+    --muted-foreground: 240 5% 62%;
 
-    --accent: 217.2 32.6% 24%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 243 40% 20%;
+    --accent-foreground: 243 90% 85%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 75% 62%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217.2 32.6% 24%;
-    --input: 217.2 32.6% 24%;
-    --ring: 224.3 76.3% 48%;
+    --success: 158 64% 52%;
+    --success-foreground: 240 10% 6%;
 
-    /* Category Colors */
-    --category-bg: 217.2 32.6% 17.5%;
-    --category-bg-hover: 217.2 32.6% 22%;
-    --category-text: 210 40% 98%;
-    --category-text-muted: 215 20.2% 70%;
+    --warning: 35 92% 60%;
 
-    /* Translucent effects dark */
-    --glass-bg: 15 23 42;
-    /* Slate-950 */
-    --glass-opacity: 0.7;
-    --glass-border: 255 255 255;
-    --glass-border-opacity: 0.08;
+    --border: 240 5% 17%;
+    --input: 240 5% 20%;
+    --ring: 243 85% 70%;
+
+    --category-bg: 240 7% 9%;
+    --category-bg-hover: 240 6% 12%;
+    --category-text: 240 5% 96%;
+    --category-text-muted: 240 5% 62%;
   }
 }
 
@@ -109,19 +96,28 @@
     @apply border-border;
   }
 
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-background text-foreground antialiased selection:bg-primary/30;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
   }
 }
 
 @layer utilities {
   .glass {
-    @apply bg-white/70 dark:bg-slate-950/70 backdrop-blur-md border border-white/20 dark:border-white/5 shadow-lg;
+    @apply bg-popover/90 backdrop-blur-xl border border-border shadow-lg shadow-black/5 dark:shadow-black/40;
   }
 
   .glass-card {
-    @apply bg-card/80 dark:bg-slate-900/80 backdrop-blur-sm border border-border/50 shadow-sm transition-all duration-300 hover:shadow-md hover:border-primary/20;
+    @apply bg-card border border-border shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-none transition-colors duration-200;
   }
 }
 

@@ -41,8 +41,8 @@ export function DropdownMenuContent({ children, className = '', align = 'right' 
   const alignClass = align === 'end' ? 'right-0' : 'left-0';
 
   return (
-    <div className={`absolute ${alignClass} mt-2 w-48 rounded-md shadow-lg bg-popover ring-1 ring-black ring-opacity-5 z-10 ${className}`}>
-      <div className="py-1" role="menu">
+    <div className={`absolute ${alignClass} mt-1 w-48 rounded-md shadow-lg bg-popover text-popover-foreground border border-border z-20 ${className}`}>
+      <div role="menu">
         {children}
       </div>
     </div>
@@ -52,7 +52,7 @@ export function DropdownMenuContent({ children, className = '', align = 'right' 
 export function DropdownMenuItem({ children, onClick, className = '' }) {
   return (
     <button
-      className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${className}`}
+      className={`w-full text-left px-3 py-2 text-sm rounded-lg cursor-pointer hover:bg-muted transition-colors ${className}`}
       role="menuitem"
       onClick={onClick}
     >

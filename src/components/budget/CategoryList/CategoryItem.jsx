@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChevronDown, ChevronRight, MoreVertical, AlertCircle } from 'lucide-react';
+import { ChevronRight, MoreVertical, AlertCircle } from 'lucide-react';
+import { formatMoney } from '../../../lib/utils';
 import { Button } from '../../ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '../../ui/dropdown-menu';
 import SubcategoryItem from './SubcategoryItem';
@@ -19,67 +20,61 @@ const CategoryItem = ({ categoryName, categoryData, isExpanded }) => {
   const remaining = totalAllotted - totalSpent;
 
   return (
-    <div className="glass-card rounded-2xl overflow-hidden mb-4 border border-border/50 shadow-sm transition-all hover:shadow-md">
+    <div className="glass-card rounded-2xl overflow-hidden">
       {/* Category Header */}
       <div
-        className="p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+        className="px-4 py-4 md:px-5 cursor-pointer hover:bg-muted/40 transition-colors"
         onClick={() => actions.toggleCategory(categoryName)}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3 flex-1">
-            <div className={`p-2 rounded-full ${isExpanded ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
-              {isExpanded ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <h3 className="font-bold text-xl tracking-tight uppercase">{categoryName}</h3>
-                {isOverBudget && <AlertCircle className="w-4 h-4 text-red-500" />}
-              </div>
-
-              {/* Progress Bar Container */}
-              <div className="mt-2 w-full max-w-md">
-                <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                  <span>${totalSpent.toFixed(2)} spent</span>
-                  <span>${remaining.toFixed(2)} left</span>
-                </div>
-                <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
-                  <motion.div
-                    className={`h-full rounded-full ${isOverBudget ? 'bg-red-500' : 'bg-primary'}`}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${Math.min(percentage, 100)}%` }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                  />
-                </div>
-              </div>
-            </div>
+        <div className="flex items-center gap-3">
+          <div className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isExpanded ? 'bg-accent text-accent-foreground' : 'bg-muted text-muted-foreground'}`}>
+            <ChevronRight className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`} />
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="text-right hidden sm:block">
-              <p className="font-bold text-lg">${totalAllotted.toFixed(2)}</p>
-              <p className="text-xs text-muted-foreground">Budgeted</p>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-baseline justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <h3 className="font-semibold text-base md:text-lg tracking-tight truncate">{categoryName}</h3>
+                {isOverBudget && <AlertCircle className="w-4 h-4 shrink-0 text-destructive" />}
+              </div>
+              <p className="shrink-0 text-sm tabular-nums">
+                <span className="font-semibold">{formatMoney(totalSpent)}</span>
+                <span className="text-muted-foreground"> / {formatMoney(totalAllotted)}</span>
+              </p>
             </div>
 
-            <div onClick={e => e.stopPropagation()}>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="hover:bg-background rounded-full">
-                    <MoreVertical className="w-5 h-5 text-muted-foreground" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48 rounded-xl p-2 glass">
-                  <DropdownMenuItem onClick={() => actions.openModal('edit-category', { id: categoryData.id, name: categoryName })} className="rounded-lg cursor-pointer">
-                    Edit Category
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => actions.openModal('subcategory', { id: categoryData.id, name: categoryName })} className="rounded-lg cursor-pointer">
-                    Add Subcategory
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => actions.deleteCategory(categoryData.id)} className="text-destructive rounded-lg cursor-pointer">
-                    Delete Category
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+            <div className="mt-2.5 h-1.5 w-full bg-secondary rounded-full overflow-hidden">
+              <motion.div
+                className={`h-full rounded-full ${isOverBudget ? 'bg-destructive' : 'bg-primary'}`}
+                initial={{ width: 0 }}
+                animate={{ width: `${Math.min(percentage, 100)}%` }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+              />
             </div>
+            <p className={`mt-1.5 text-xs tabular-nums ${remaining < 0 ? 'text-destructive' : 'text-muted-foreground'}`}>
+              {remaining < 0 ? `${formatMoney(-remaining)} over` : `${formatMoney(remaining)} left`}
+            </p>
+          </div>
+
+          <div className="shrink-0 -mr-2" onClick={e => e.stopPropagation()}>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Category options" className="h-9 w-9 rounded-lg hover:bg-muted">
+                  <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48 rounded-xl p-1 glass">
+                <DropdownMenuItem onClick={() => actions.openModal('edit-category', { id: categoryData.id, name: categoryName })}>
+                  Edit Category
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => actions.openModal('subcategory', { id: categoryData.id, name: categoryName })}>
+                  Add Subcategory
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => actions.deleteCategory(categoryData.id)} className="text-destructive">
+                  Delete Category
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>
@@ -92,13 +87,14 @@ const CategoryItem = ({ categoryName, categoryData, isExpanded }) => {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden"
           >
-            <div className="border-t border-border/50 bg-muted/30 p-4 space-y-3">
+            <div className="border-t border-border divide-y divide-border">
               {categoryData.items.map((item) => (
                 <SubcategoryItem key={item.id} item={item} />
               ))}
               {categoryData.items.length === 0 && (
-                <div className="text-center py-4 text-sm text-muted-foreground italic">
+                <div className="text-center py-5 text-sm text-muted-foreground">
                   No subcategories yet
                 </div>
               )}

@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '../../ui/card';
 import { DollarSign, TrendingDown, TrendingUp } from 'lucide-react';
+import { formatMoney } from '../../../lib/utils';
 
 const BudgetOverview = () => {
   const { state } = useBudget();
@@ -45,84 +46,89 @@ const BudgetOverview = () => {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-foreground">Budget Overview</h2>
+      <h2 className="text-lg font-semibold tracking-tight text-foreground">Budget overview</h2>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <Card className="bg-card border border-border">
-          <CardContent className="p-6 flex items-center space-x-4">
+        <Card className="bg-muted/40 border border-border rounded-xl shadow-none">
+          <CardContent className="p-4 flex items-center space-x-4">
             <div className="p-3 rounded-full bg-primary/10">
               <DollarSign className="h-6 w-6 text-primary" />
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Total Budget</p>
-              <p className="text-2xl font-bold text-foreground">
-                ${totals.totalBudget.toFixed(2)}
+              <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                {formatMoney(totals.totalBudget)}
               </p>
             </div>
           </CardContent>
         </Card>
         
-        <Card className="bg-card border border-border">
-          <CardContent className="p-6 flex items-center space-x-4">
-            <div className="p-3 rounded-full bg-blue-500/10">
-              <TrendingDown className="h-6 w-6 text-blue-500" />
+        <Card className="bg-muted/40 border border-border rounded-xl shadow-none">
+          <CardContent className="p-4 flex items-center space-x-4">
+            <div className="p-3 rounded-full bg-warning/10">
+              <TrendingDown className="h-6 w-6 text-warning" />
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Total Spending</p>
-              <p className="text-2xl font-bold text-foreground">
-                ${totals.totalSpending.toFixed(2)}
+              <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                {formatMoney(totals.totalSpending)}
               </p>
               <p className="text-sm text-muted-foreground">{spendingPercentage}% of budget</p>
             </div>
           </CardContent>
         </Card>
         
-        <Card className="bg-card border border-border">
-          <CardContent className="p-6 flex items-center space-x-4">
-            <div className={`p-3 rounded-full ${remaining >= 0 ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
-              <TrendingUp className={`h-6 w-6 ${remaining >= 0 ? 'text-green-500' : 'text-red-500'}`} />
+        <Card className="bg-muted/40 border border-border rounded-xl shadow-none">
+          <CardContent className="p-4 flex items-center space-x-4">
+            <div className={`p-3 rounded-full ${remaining >= 0 ? 'bg-success/10' : 'bg-destructive/10'}`}>
+              <TrendingUp className={`h-6 w-6 ${remaining >= 0 ? 'text-success' : 'text-destructive'}`} />
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Remaining</p>
-              <p className={`text-2xl font-bold ${
-                remaining >= 0 ? 'text-green-500' : 'text-red-500'
+              <p className={`text-2xl font-semibold tracking-tight tabular-nums ${
+                remaining >= 0 ? 'text-success' : 'text-destructive'
               }`}>
-                ${remaining.toFixed(2)}
+                {formatMoney(remaining)}
               </p>
             </div>
           </CardContent>
         </Card>
       </div>
       
-      <Card className="w-full bg-card border border-border">
-        <CardContent className="pt-6">
+      <Card className="w-full bg-transparent border-0 shadow-none">
+        <CardContent className="p-0">
           <div className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid 
-                  strokeDasharray="3 3" 
-                  stroke={isDarkMode ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'} 
+                <CartesianGrid
+                  vertical={false}
+                  stroke={isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'}
                 />
                 <XAxis 
                   dataKey="name" 
-                  tick={{ fill: isDarkMode ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.8)' }} 
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
                 />
                 <YAxis 
-                  tick={{ fill: isDarkMode ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.8)' }} 
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
                 />
                 <Tooltip 
-                  formatter={(value) => `$${value}`} 
+                  formatter={(value) => formatMoney(value)} 
                   contentStyle={{ 
-                    backgroundColor: isDarkMode ? 'rgba(30,30,30,0.9)' : 'rgba(255,255,255,0.9)',
-                    border: '1px solid var(--border)',
-                    borderRadius: '0.5rem',
-                    color: isDarkMode ? 'white' : 'black'
+                    backgroundColor: 'hsl(var(--popover))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '0.75rem',
+                    color: 'hsl(var(--popover-foreground))'
                   }}
+                  cursor={{ fill: 'hsl(var(--muted))' }}
                 />
-                <Legend />
-                <Bar dataKey="Budget" fill="hsl(var(--primary))" name="Total Budget" />
-                <Bar dataKey="Allotted" fill="#3b82f6" name="Allotted" />
-                <Bar dataKey="Spending" fill="#f43f5e" name="Actual Spending" />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                <Bar dataKey="Budget" fill="hsl(var(--primary))" name="Total Budget" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="Allotted" fill="hsl(var(--primary) / 0.45)" name="Allotted" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="Spending" fill="hsl(var(--warning))" name="Actual Spending" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
