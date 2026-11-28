@@ -30,8 +30,8 @@ export function Dialog({ open, onOpenChange, children }) {
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
             className="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto
-              bg-card/95 dark:bg-slate-900/95 backdrop-blur-xl
-              border border-border/50 dark:border-white/10
+              bg-card text-card-foreground
+              border border-border
               rounded-t-2xl sm:rounded-2xl
               shadow-2xl shadow-black/20 dark:shadow-black/50
               p-6"
